@@ -5,6 +5,7 @@ import com.example.ecapi.entity.Cart;
 import com.example.ecapi.entity.User;
 import com.example.ecapi.enums.Role;
 
+import java.time.Instant;
 import java.util.UUID;
 
 public final class UserFixture {
@@ -19,6 +20,8 @@ public final class UserFixture {
         user.setEmail("testuser@example.com");
         user.setRole(role);
         user.setCart(CartFixture.cart(user));
+        user.setCreatedAt(Instant.now());
+        user.setUpdatedAt(Instant.now());
         return user;
     }
 
