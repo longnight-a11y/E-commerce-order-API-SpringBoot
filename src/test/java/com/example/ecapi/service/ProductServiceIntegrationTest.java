@@ -1,6 +1,7 @@
 package com.example.ecapi.service;
 
 import com.example.ecapi.config.TestcontainersConfig;
+import com.example.ecapi.dto.pagination.PageResponse;
 import com.example.ecapi.dto.product.ProductResponse;
 import com.example.ecapi.dto.product.ProductUpdateRequest;
 import com.example.ecapi.entity.Category;
@@ -13,6 +14,7 @@ import com.example.ecapi.repository.ProductRepository;
 import com.example.ecapi.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +27,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -50,13 +53,40 @@ public class ProductServiceIntegrationTest {
     @Autowired
     private EntityManager entityManager;
 
+    private User seller;
+    private Category category;
+    private Jwt jwt;
+    private Product product;
+
+    @BeforeEach
+    void setUp(){
+        seller = createUser(Role.SELLER);
+        category = createCategory();
+        jwt = JwtFixture.jwt(seller);
+        product = createProduct(seller, category);
+    }
+
+    // createProduct_success()
+
+    @Test
+    void getProducts_success(){
+        Product product2 = createProduct(seller, category);
+        Product product3 = createProduct(seller, category);
+        // Act
+        PageResponse<ProductResponse> response = productService.getProducts(1, 2);
+        // Assert
+        assertEquals(2, response.item().size());
+        assertEquals(3, response.total());
+        assertEquals(1, response.page());
+        assertEquals(2, response.size());
+
+        assertTrue(response.item().stream()
+                .allMatch(item -> item.sellerId().equals(seller.getId())));
+    }
+
 
     @Test
     void updateProduct_success_sellerUpdatesTheirOwnProduct(){
-        User seller = createUser(Role.SELLER);
-        Category category = createCategory();
-        Jwt jwt = JwtFixture.jwt(seller);
-        Product product = createProduct(seller, category);
         ProductUpdateRequest request = new ProductUpdateRequest(
                 "Updated Product", "Updated Description",
                 BigDecimal.valueOf(2000), null, null);
@@ -71,7 +101,7 @@ public class ProductServiceIntegrationTest {
         // Let JPA execute SQL
         entityManager.flush();
         // Make Persistence Context clear
-        entityManager.clear();;
+        entityManager.clear();
 
         Product updatedProduct = productRepository.findByIdWithUserAndCategory(product.getId())
                 .orElseThrow();
