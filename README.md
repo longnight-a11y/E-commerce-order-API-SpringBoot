@@ -88,23 +88,22 @@ Spring Security
   │
   ├─ BearerTokenAuthenticationFilter
   │
-  ├─ JwtDecoder
+  ├─ JwtAuthenticationProvider
   │
-  ├─ JwtAuthenticationConverter
+  ├─ JwtDecoder (validate JWT signiture and expiration)
+  │
+  ├─ JwtAuthenticationConverter (converts JWT claims into Spring Security Authorities)
   │       ↓
   │    ROLE_CUSTOMER
   │    ROLE_SELLER
   │    ROLE_ADMIN
   │
   ↓
-SecurityContextHolder
+SecurityContextHolder (SecurityContext stores authentication information)
   │
   ↓
-Authorization
+AuthorizationFilter
   │
-  ├─ CUSTOMER
-  ├─ SELLER
-  └─ ADMIN
   │
   ↓
 Controller
